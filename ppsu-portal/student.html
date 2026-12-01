@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Portal — P P Savani University</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><img src="logo-emblem.png" alt="PPSU"><div><b>P P Savani University</b><span>STUDENT PORTAL</span></div></div>
+  <div class="toplinks"><a onclick="PPSU.logout()">Logout</a></div>
+</div>
+
+<div class="layout">
+  <aside class="side">
+    <div class="pcard">
+      <div id="photoBox"></div>
+      <div id="sEnr"></div>
+      <div id="sName" style="font-weight:600"></div>
+      <div id="sSem"></div>
+      <div id="sCourse" class="muted" style="font-size:12.5px"></div>
+    </div>
+    <div class="sidetitle">Main Links</div>
+    <ul id="links">
+      <li><a data-go="home">Home</a></li>
+      <li><a data-go="fees">Fees Detail</a></li>
+      <li><a data-go="attendance">Attendance Status</a></li>
+      <li><a data-go="results">Result &amp; CGPA</a></li>
+      <li><a data-go="timetable">Time Table</a></li>
+      <li><a data-go="notices">Notice &amp; Circular</a></li>
+      <li><a data-go="documents">Documents</a></li>
+      <li><a data-go="placement">Placement</a></li>
+      <li><a data-go="support">Help Desk</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <div id="loading" class="muted">Loading your data…</div>
+
+    <!-- HOME -->
+    <section class="sec" id="sec-home">
+      <img class="banner" src="campus.jpg" alt="Campus">
+      <h2 id="welcome"></h2>
+      <div class="sub" id="courseLine"></div>
+      <div class="stats">
+        <div class="stat"><div class="l">Attendance</div><div class="v" id="hAtt"></div><div class="s" id="hAttS"></div></div>
+        <div class="stat"><div class="l">CGPA</div><div class="v" id="hCgpa"></div><div class="s">Current record</div></div>
+        <div class="stat"><div class="l">Fees Paid</div><div class="v" id="hPaid"></div><div class="s" id="hTot"></div></div>
+        <div class="stat"><div class="l">Pending Fees</div><div class="v" id="hPend"></div><div class="s" id="hPendS"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Notice &amp; Circulars</h3><div id="homeNotices"></div><a data-go="notices" style="font-size:13px">More…</a></div>
+        <div class="card"><h3>Download Forms</h3>
+          <div class="li"><a onclick="alert('Demo: Library Form')">Library Form</a></div>
+          <div class="li"><a onclick="alert('Demo: Refund Form')">Refund Form</a></div>
+          <div class="li"><a onclick="alert('Demo: Bonafide Request')">Bonafide Certificate Request</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEES -->
+    <section class="sec" id="sec-fees">
+      <h2>Fees Detail</h2><div class="sub">Aapki fees ki current sthiti.</div>
+      <div class="card">
+        <table><tbody>
+          <tr><td>Total Fees</td><td id="fTot" style="text-align:right;font-weight:600"></td></tr>
+          <tr><td>Paid</td><td id="fPaid" style="text-align:right;font-weight:600;color:var(--good)"></td></tr>
+          <tr><td>Pending</td><td id="fPend" style="text-align:right;font-weight:700"></td></tr>
+        </tbody></table>
+        <div class="bar green"><i id="fBar"></i></div>
+        <div class="muted" id="fNote" style="margin-top:8px;font-size:13px"></div>
+        <div style="margin-top:14px"><button class="btn teal sm" onclick="alert('Demo portal — online payment gateway abhi connected nahi hai.')">Pay Online</button></div>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section class="sec" id="sec-attendance">
+      <h2>Attendance Status</h2><div class="sub">Minimum 75% attendance zaroori hai.</div>
+      <div class="card">
+        <div style="font-size:34px;font-weight:700;font-family:'Fraunces',serif" id="aPct"></div>
+        <div class="bar" id="aBarWrap"><i id="aBar"></i></div>
+        <div id="aMsg" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="sec" id="sec-results">
+      <h2>Result &amp; CGPA</h2><div class="sub">Aapka academic record aur marksheets.</div>
+      <div class="card">
+        <div class="muted" style="font-size:12px">Current CGPA</div>
+        <div style="font-size:34px;font-weight:700;font-family:'Fraunces',serif" id="rCgpa"></div>
+      </div>
+      <div class="card tblwrap"><h3>Semester-wise Marksheet</h3><div id="rTable"></div><div id="rAll" style="margin-top:12px"></div></div>
+    </section>
+
+    <!-- TIMETABLE -->
+    <section class="sec" id="sec-timetable">
+      <h2>Time Table</h2><div class="sub">Sample timetable (admin se update karwaya ja sakta hai).</div>
+      <div class="card tblwrap"><table>
+        <tr><th>Time</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr>
+        <tr><td>9:00</td><td>Maths</td><td>Physics</td><td>Core Subject</td><td>Maths</td><td>Lab</td></tr>
+        <tr><td>10:00</td><td>Core Subject</td><td>Maths</td><td>Lab</td><td>Physics</td><td>Core Subject</td></tr>
+        <tr><td>11:00</td><td>Lab</td><td>Core Subject</td><td>Maths</td><td>Core Subject</td><td>Seminar</td></tr>
+      </table></div>
+    </section>
+
+    <!-- NOTICES -->
+    <section class="sec" id="sec-notices">
+      <h2>Notice &amp; Circular</h2><div class="sub">University ki taraf se.</div>
+      <div class="card" id="allNotices"></div>
+    </section>
+
+    <!-- DOCUMENTS -->
+    <section class="sec" id="sec-documents">
+      <h2>Documents</h2><div class="sub">Aapke sabhi marksheet aur certificate yahan milenge. Har document par QR code hota hai jise scan karke koi bhi verify kar sakta hai.</div>
+      <div class="card" id="docList"></div>
+      <div class="card"><h3>Document verify karein</h3><div class="muted" style="font-size:13px;margin-bottom:10px">Kisi bhi document ka QR scan karne par verify page khulta hai.</div>
+        <a class="btn ghost sm" style="text-decoration:none" href="verify.html" target="_blank">Verify page kholo</a></div>
+    </section>
+
+    <!-- PLACEMENT -->
+    <section class="sec" id="sec-placement">
+      <h2>Placement</h2><div class="sub">Sample information.</div>
+      <div class="card"><div class="li"><span>Placement Registration</span><span class="tag">Open</span></div>
+      <div class="li"><span>Upcoming company drives</span><span class="muted">Notice section me dekhein</span></div></div>
+    </section>
+
+    <!-- SUPPORT -->
+    <section class="sec" id="sec-support">
+      <h2>Help Desk</h2><div class="sub">Koi dikkat ho to yahan likhein.</div>
+      <div class="card">
+        <div class="field"><label>Aapki problem</label><input class="inp" id="tkt" placeholder="Briefly describe…"></div>
+        <button class="btn maroon sm" onclick="alert('Demo: ticket abhi submit nahi hota.')">Submit</button>
+        <div class="muted" style="margin-top:14px;font-size:13px">P P Savani University, Kosamba, Surat, Gujarat</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script type="module" src="config.js"></script>
+<script type="module" src="app.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const sess = PPSU.getSession();
+if(!sess || sess.role !== 'student') location.replace('index.html');
+
+let me = null;
+
+function go(name){
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  const el = $('sec-' + name); if(el) el.classList.add('on');
+  document.querySelectorAll('#links a').forEach(a => a.classList.toggle('on', a.dataset.go === name));
+  window.scrollTo(0,0);
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if(a){ e.preventDefault(); go(a.dataset.go); } });
+
+function attStatus(p){
+  if(p >= 75) return ['green','Aapki attendance sahi hai ✔','ok'];
+  if(p >= 65) return ['amber','Attendance kam hai — 75% tak badhayein','warn'];
+  return ['red','Attendance bahut kam hai — turant Department se milein','bad'];
+}
+
+function paint(){
+  const pend = Math.max((me.feeTotal||0)-(me.feePaid||0),0);
+  const pct = me.feeTotal ? Math.round((me.feePaid||0)/me.feeTotal*100) : 0;
+
+  $('photoBox').innerHTML = me.photo
+    ? `<img class="ph" src="${me.photo}" alt="Photo">`
+    : `<div class="ph ph-empty">${esc((me.name||'?').charAt(0).toUpperCase())}</div>`;
+  $('sEnr').textContent = me.enrollment;
+  $('sName').textContent = me.name;
+  $('sSem').textContent = 'Semester: ' + me.semester;
+  $('sCourse').textContent = me.course + (me.status && me.status !== 'Studying' ? ' · ' + me.status : '');
+
+  $('welcome').textContent = 'Welcome, ' + me.name;
+  $('courseLine').textContent = me.course + ' · Semester ' + me.semester;
+
+  const [cls, msg, tag] = attStatus(me.attendance||0);
+  $('hAtt').textContent = (me.attendance||0) + '%'; $('hAttS').textContent = (me.attendance||0) >= 75 ? 'Above 75%' : 'Below 75%';
+  $('hCgpa').textContent = me.cgpa;
+  $('hPaid').textContent = inr(me.feePaid); $('hTot').textContent = 'of ' + inr(me.feeTotal);
+  $('hPend').textContent = inr(pend); $('hPendS').textContent = pend ? 'Payment baki hai' : 'All clear';
+
+  $('fTot').textContent = inr(me.feeTotal); $('fPaid').textContent = inr(me.feePaid); $('fPend').textContent = inr(pend);
+  $('fBar').style.width = pct + '%';
+  $('fNote').textContent = pend ? `${pct}% fees jama ho chuki hai.` : 'Saari fees jama ho chuki hai ✔';
+
+  $('aPct').textContent = (me.attendance||0) + '%';
+  $('aBarWrap').className = 'bar ' + cls; $('aBar').style.width = Math.min(me.attendance||0,100) + '%';
+  $('aMsg').innerHTML = `<span class="tag ${tag}">${msg}</span>`;
+  $('rCgpa').textContent = me.cgpa;
+  const sems = Object.keys(me.results || {}).map(Number).sort((a,b)=>a-b);
+  const calc = PPSU.calcAll(me.results || {});
+  $('rTable').innerHTML = sems.length
+    ? '<table><tr><th>Semester</th><th>Subjects</th><th>SGPA</th><th>Result</th><th></th></tr>' + sems.map(n => {
+        const r = calc.sems[n];
+        return `<tr><td>Semester ${n}</td><td>${r.rows.length}</td><td>${r.sgpa.toFixed(2)}</td>
+          <td><span class="tag ${r.fails ? 'bad' : 'ok'}">${r.result}</span></td>
+          <td><a class="btn maroon sm" style="text-decoration:none" href="marksheet.html?sem=${n}">Marksheet</a></td></tr>`;
+      }).join('') + '</table>'
+    : '<div class="muted">Abhi koi semester result add nahi hua. Admin se sampark karein.</div>';
+  $('rAll').innerHTML = sems.length > 1 ? '<a class="btn ghost sm" style="text-decoration:none" href="marksheet.html?sem=all">Consolidated Marksheet (saare semester ek saath)</a>' : '';
+}
+
+
+function paintDocs(){
+  const sems = Object.keys(me.results || {}).length;
+  const row = (label, note, link) => `<div class="li"><div>${label}<div class="muted" style="font-size:12px">${note}</div></div>${link}</div>`;
+  const btn = h => `<a class="btn maroon sm" style="text-decoration:none" href="${h}">View / Print</a>`;
+  const na = '<span class="tag">Issue nahi hua</span>';
+  let h = '';
+  h += row('Marksheet (semester-wise)', sems ? sems + ' semester ka result available' : 'Abhi result add nahi hua',
+           sems ? '<a class="btn maroon sm" data-go="results">Result section</a>' : na);
+  h += row('Consolidated Marksheet', 'Saare semester ek page par', sems ? btn('marksheet.html?sem=all') : na);
+  const studying = !me.status || me.status === 'Studying';
+  h += row('Bonafide Certificate', studying ? 'Aap abhi University ke student ho' : 'Sirf abhi padh rahe students ke liye', studying ? btn('certificate.html?type=bonafide') : na);
+  Object.keys(PPSU.DOCS).forEach(t => {
+    const rec = me.docs && me.docs[t];
+    h += row(PPSU.DOCS[t].label, rec ? 'Issue date: ' + new Date(rec.date).toLocaleDateString('en-IN') : 'University office se sampark karein', rec ? btn('certificate.html?type=' + t) : na);
+  });
+  document.getElementById('docList').innerHTML = h;
+}
+
+async function loadNotices(){
+  try{
+    const list = await PPSU.listNotices();
+    const row = n => `<div class="li"><div>${esc(n.title)}</div><span class="muted" style="font-size:12px;white-space:nowrap">${new Date(n.ts).toLocaleDateString('en-IN')}</span></div>`;
+    const empty = '<div class="muted">Abhi koi notice nahi hai.</div>';
+    $('homeNotices').innerHTML = list.length ? list.slice(0,4).map(row).join('') : empty;
+    $('allNotices').innerHTML = list.length ? list.map(row).join('') : empty;
+  }catch(e){ console.error(e); }
+}
+
+
+(async function init(){
+  try{
+    me = await PPSU.getStudent(sess.id);
+    if(!me){ alert('Aapka record nahi mila. Dobara login karo.'); return PPSU.logout(); }
+    paint(); paintDocs(); await loadNotices();
+    $('loading').classList.add('hidden'); go('home');
+  }catch(e){
+    console.error(e);
+    $('loading').textContent = 'Data load nahi hua. Internet check karke page refresh karo.';
+  }
+})();
+</script>
+</body>
+</html>
