@@ -352,7 +352,7 @@ async function load(){
 function docs(id){
   const s = students.find(x => x.id === id); if(!s) return;
   const eid = encodeURIComponent(s.id);
-  const btns = href => `<a class="btn ghost sm" target="_blank" href="${href}">View</a><a class="btn maroon sm" target="_blank" href="${href}&dl=1">⬇ Download PDF</a>`;
+  const btns = href => `<a class="btn ghost sm" target="_self" href="${href}">View</a><a class="btn maroon sm" target="_self" href="${href}&dl=1">⬇ Download PDF</a>`;
   const row = (label, note, right) => `<div class="dp-row"><div><b>${label}</b><div class="muted" style="font-size:12px">${note}</div></div><div class="dp-btns">${right}</div></div>`;
   const sems = Object.keys(s.results || {}).map(Number).sort((a, b) => a - b);
   let h = `<div class="docpanel"><div class="pillbar" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Documents — ${esc(s.name)} (${esc(s.enrollment)})</h3><button class="btn ghost sm" onclick="closeDocs()">Close</button></div>`;
