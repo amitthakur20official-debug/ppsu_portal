@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1100">
+<title>Admin Panel — P P Savani University</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><img src="logo-emblem.png" alt="PPSU"><div><b>P P Savani University</b><span>ADMIN PANEL</span></div></div>
+  <div class="toplinks"><a onclick="PPSU.logout()">Logout</a></div>
+</div>
+
+<div style="max-width:1200px;margin:0 auto;background:#fff;padding:22px 26px 40px;min-height:calc(100vh - 72px)">
+  <div id="loadMsg" class="warnbar">Loading data…</div>
+
+  <div id="app" class="hidden">
+    <div class="stats">
+      <div class="stat"><div class="l">Total Students</div><div class="v" id="stTotal">0</div></div>
+      <div class="stat"><div class="l">Currently studying</div><div class="v" id="stStudying">0</div></div>
+      <div class="stat"><div class="l">Passed out / Others</div><div class="v" id="stOther">0</div></div>
+      <div class="stat"><div class="l">Total Pending Fees</div><div class="v" id="stPend">₹0</div></div>
+    </div>
+
+    <!-- LIVE STATUS -->
+    <div class="card" style="border-color:#2E7D32;background:#F3FBF4">
+      <h3>☁️ Live (connected to Google Firebase)</h3>
+      <div class="muted" style="font-size:12.5px;margin-bottom:10px">Whatever you save, edit or delete here is shown <b>instantly</b> on every student's own device and browser — no zip files or GitHub uploads are needed.</div>
+      <div class="pillbar">
+        <button class="btn ghost sm" id="dlAll">⬇ Download full data backup (ZIP)</button>
+      </div>
+    </div>
+
+    <!-- FORM -->
+    <div class="card">
+      <h3 id="formTitle">Add New Student</h3>
+      <div class="pillbar" style="margin-bottom:14px">
+        <img id="pv" class="pv" alt="">
+        <div>
+          <div class="field" style="margin:0"><label>Student Photo</label><input type="file" id="photo" accept="image/*"></div>
+          <div class="muted" style="font-size:12px;margin-top:4px">The photo is resized automatically.</div>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="field"><label>Name *</label><input class="inp" id="name"></div>
+        <div class="field"><label>Enrollment / Roll Number * (login ID)</label><input class="inp" id="enrollment"></div>
+        <div class="field"><label>Program *</label><select class="sel" id="program"></select></div>
+        <div class="field"><label>Course &amp; Branch *</label><input class="inp" id="course" list="courseList" placeholder="B.Tech — Computer Engineering"><datalist id="courseList"></datalist></div>
+        <div class="field"><label>Programme code (shown on the marksheet, e.g. BT01)</label><input class="inp" id="programCode"></div>
+        <div class="field"><label>Current Semester *</label><input class="inp" id="semester" type="number" min="1" max="12"></div>
+        <div class="field"><label>Status</label><select class="sel" id="status"><option>Studying</option><option>Passed out</option><option>Discontinued</option></select></div>
+        <div class="field"><label>Academic Year</label><input class="inp" id="academicYear" placeholder="2026-27"></div>
+        <div class="field"><label>Father's Name</label><input class="inp" id="fatherName"></div>
+        <div class="field"><label>Mother's Name</label><input class="inp" id="motherName"></div>
+        <div class="field"><label>Faculty / School (printed on the marksheet)</label><input class="inp" id="faculty" placeholder="Faculty of Engineering &amp; Sciences"></div>
+        <div class="field"><label>Date of Birth</label><input class="inp" id="dob" type="date"></div>
+        <div class="field"><label>Attendance % (0–100)</label><input class="inp" id="attendance" type="number" min="0" max="100" step="0.1"></div>
+        <div class="field"><label>CGPA (calculated automatically once marks are added)</label><input class="inp" id="cgpa" type="number" min="0" max="10" step="0.01"></div>
+        <div class="field"><label>Fees — Total (₹)</label><input class="inp" id="feeTotal" type="number" min="0"></div>
+        <div class="field"><label>Fees — Paid (₹)</label><input class="inp" id="feePaid" type="number" min="0"></div>
+        <div class="field"><label>Fees — Pending (auto)</label><input class="inp" id="feePend" disabled></div>
+        <div class="field"><label id="pwLabel">Password * (for student login)</label><input class="inp" id="password" type="text" autocomplete="off"></div>
+      </div>
+
+      <div class="card" style="margin:6px 0 12px;background:#FBF8F3">
+        <h3>Certificates (for students who have passed out)</h3>
+        <div class="muted" style="font-size:12.5px;margin-bottom:10px">Tick the certificate you want to issue and set its date. As soon as it is ticked, the student can view it from their dashboard (view only). A bonafide certificate is available automatically while the status is "Studying".</div>
+        <div class="frow">
+          <div class="field"><label>Degree name</label><input class="inp" id="degreeName" placeholder="Bachelor of Technology"></div>
+          <div class="field"><label>Year of passing</label><input class="inp" id="passYear" placeholder="2026"></div>
+          <div class="field"><label>Division / Class</label><input class="inp" id="division" placeholder="First Class with Distinction"></div>
+        </div>
+        <div id="docRows"></div>
+      </div>
+
+      <div class="card" style="margin:6px 0 12px;background:#F7F1E8;border:2px solid #8B1E2D">
+        <h3 style="color:#8B1E2D">Marksheet Issue Date — EDIT HERE</h3>
+        <div class="muted" style="font-size:12.5px;margin-bottom:10px">This is the separate issue date for the student's marksheet. It is independent of all certificate dates and will be printed on the marksheet.</div>
+        <div class="field" style="max-width:320px">
+          <label for="marksheetIssueDate"><b>Marksheet Issue Date</b></label>
+          <input class="inp" id="marksheetIssueDate" type="date">
+        </div>
+      </div>
+
+      <div class="card" style="margin:6px 0 0;background:#FBF8F3">
+        <h3>Semester Results (subject-wise marks)</h3>
+        <div class="muted" style="font-size:12.5px;margin-bottom:10px">Choose a semester, fill in the subjects and click <b>"Add / update this semester"</b>. Totals, grades, SGPA and CGPA are calculated automatically. Grades: 90+ O, 80+ A+, 70+ A, 60+ B+, 50+ B, 45+ C, 40+ P, below that F. To enter marks for many students at once, use "Bulk Import" below.</div>
+        <div class="pillbar" style="margin-bottom:10px">
+          <select class="sel" id="rSem" style="width:150px"></select>
+          <input class="inp" id="rSession" placeholder="Exam session (e.g. May 2025 or 2024-25)" style="max-width:290px;padding:9px 12px">
+          <button class="btn ghost sm" id="rAddRow" type="button">+ Subject</button>
+          <button class="btn maroon sm" id="rSaveSem" type="button">Add / update this semester</button>
+        </div>
+        <div class="tblwrap"><table><thead><tr><th>Code</th><th>Subject</th><th>Credits</th><th>Internal</th><th>Max</th><th>External</th><th>Max</th><th></th></tr></thead>
+        <tbody id="rBody"></tbody></table></div>
+        <div id="rList" style="margin-top:12px"></div>
+      </div>
+
+      <div id="previewLinks" style="margin-top:12px"></div>
+      <div id="formErr" class="err hidden"></div>
+      <div class="pillbar" style="margin-top:14px">
+        <button class="btn maroon sm" id="saveBtn">Save Student</button>
+        <button class="btn ghost sm" id="cancelBtn">Clear / Cancel</button>
+      </div>
+    </div>
+
+    <!-- BULK IMPORT -->
+    <div class="card">
+      <h3>📥 Bulk Import (many students at once)</h3>
+      <div class="muted" style="font-size:12.5px;margin-bottom:10px">Prepare your data in Excel → <b>File → Save As → CSV (UTF-8)</b>. Download a template first to see the required columns. Import the <b>Students CSV</b> first, then the <b>Marks CSV</b>.
+        For new students whose password is left blank, a password is generated automatically and a <b>credentials.csv</b> file is downloaded (keep it safe to hand the passwords to the students).</div>
+      <div class="pillbar" style="margin-bottom:12px">
+        <button class="btn ghost sm" id="tplStu">Students template</button>
+        <button class="btn ghost sm" id="tplMarks">Marks template</button>
+      </div>
+      <div class="frow">
+        <div class="field"><label>1) Students CSV</label><input type="file" id="csvStu" accept=".csv,text/csv"></div>
+        <div class="field"><label>2) Marks CSV</label><input type="file" id="csvMarks" accept=".csv,text/csv"></div>
+      </div>
+      <div id="importOut" style="margin-top:8px"></div>
+    </div>
+
+    <!-- LIST -->
+    <div class="card">
+      <div class="pillbar" style="justify-content:space-between;margin-bottom:12px">
+        <h3 style="margin:0">All Students <span class="muted" id="cnt" style="font-size:13px;font-family:Inter"></span></h3>
+        <div class="pillbar">
+          <select class="sel" id="fProgram" style="width:150px;padding:8px 10px"></select>
+          <input class="inp" id="search" placeholder="Search name / enrollment…" style="max-width:240px;padding:8px 12px">
+        </div>
+      </div>
+      <div id="docPanel"></div>
+      <div class="tblwrap"><table>
+        <thead><tr><th></th><th>Enrollment</th><th>Name</th><th>Course</th><th>Sem</th><th>Status</th><th>CGPA</th><th>Pending</th><th></th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+      <div style="margin-top:12px"><button class="btn ghost sm hidden" id="moreBtn">Show more</button></div>
+    </div>
+
+    <!-- NOTICES -->
+    <div class="card">
+      <h3>Notices &amp; Circulars (visible to all students)</h3>
+      <div class="pillbar"><input class="inp" id="noticeTxt" placeholder="Write a notice…" style="flex:1;min-width:220px"><button class="btn maroon sm" id="addNotice">Publish</button></div>
+      <div id="notices" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script type="module" src="config.js"></script>
+<script type="module" src="app.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const sess = PPSU.getSession();
+if(!sess || sess.role !== 'admin') location.replace('index.html');
+
+let students = [], editingId = null, photoData = '', results = {}, sessions = {}, limit = 100;
+const num = v => (v === '' || v == null) ? 0 : +v;
+const today = () => new Date().toISOString().slice(0,10);
+const PROGRAMS = window.PPSU_PROGRAMS || ['Other'];
+
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.remove('hidden'); setTimeout(()=>t.classList.add('hidden'),2400); }
+function formErr(m){ $('formErr').textContent=m; $('formErr').classList.toggle('hidden',!m); }
+
+/* ---------- static dropdowns ---------- */
+PROGRAMS.forEach(p => { $('program').add(new Option(p, p)); });
+$('fProgram').add(new Option('All programs', ''));
+PROGRAMS.forEach(p => { $('fProgram').add(new Option(p, p)); });
+for(let i=1;i<=12;i++) $('rSem').add(new Option('Semester '+i, i));
+$('docRows').innerHTML = Object.keys(PPSU.DOCS).map(t =>
+  `<div class="pillbar" style="margin-bottom:8px"><label style="display:flex;gap:8px;align-items:center;min-width:240px"><input type="checkbox" id="d_${t}"> ${esc(PPSU.DOCS[t].label)}</label>
+   <input class="inp" type="date" id="dd_${t}" style="max-width:180px;padding:7px 10px"></div>`).join('');
+Object.keys(PPSU.DOCS).forEach(t => $('d_'+t).addEventListener('change', e => { if(e.target.checked && !$('dd_'+t).value) $('dd_'+t).value = today(); }));
+
+/* ---------- photo ---------- */
+function resizeImage(file, maxW=150, maxH=190){
+  return new Promise((res, rej) => {
+    const fr = new FileReader(); fr.onerror = rej;
+    fr.onload = () => {
+      const img = new Image(); img.onerror = rej;
+      img.onload = () => {
+        const r = Math.min(maxW/img.width, maxH/img.height, 1);
+        const c = document.createElement('canvas'); c.width = Math.round(img.width*r); c.height = Math.round(img.height*r);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height); res(c.toDataURL('image/jpeg',0.72));
+      };
+      img.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+$('photo').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{ photoData = await resizeImage(f); $('pv').src = photoData; }catch(err){ formErr('The photo could not be read. Please try another image.'); }
+});
+
+function updatePend(){ $('feePend').value = Math.max(num($('feeTotal').value)-num($('feePaid').value),0); }
+['feeTotal','feePaid'].forEach(i => $(i).addEventListener('input', updatePend));
+
+/* ---------- results editor ---------- */
+function addRow(d){
+  d = d || {};
+  const tr = document.createElement('tr');
+  const cell = (cls, val, w, type) => `<td><input class="inp ${cls}" type="${type||'text'}" value="${esc(val==null?'':val)}" style="padding:7px 8px;min-width:${w}px"></td>`;
+  tr.innerHTML = cell('c-code', d.code, 70) + cell('c-name', d.name, 150) + cell('c-cr', d.credits, 60, 'number') +
+    cell('c-int', d.internal, 60, 'number') + cell('c-mi', d.maxInt == null ? 40 : d.maxInt, 56, 'number') +
+    cell('c-ext', d.external, 60, 'number') + cell('c-me', d.maxExt == null ? 60 : d.maxExt, 56, 'number') +
+    '<td><button class="btn ghost sm" type="button">✕</button></td>';
+  tr.querySelector('button').addEventListener('click', () => tr.remove());
+  $('rBody').appendChild(tr);
+}
+function readRows(){
+  return [...$('rBody').querySelectorAll('tr')].map(tr => {
+    const g = c => tr.querySelector('.' + c).value;
+    return { code: g('c-code').trim(), name: g('c-name').trim(), credits: num(g('c-cr')),
+             internal: num(g('c-int')), maxInt: num(g('c-mi')), external: num(g('c-ext')), maxExt: num(g('c-me')) };
+  }).filter(r => r.name);
+}
+function commitSem(silent){
+  const rows = readRows(), sem = +$('rSem').value;
+  if(!rows.length){ if(!silent) formErr('Enter at least one subject name.'); return false; }
+  for(const r of rows){
+    if(r.internal > r.maxInt || r.external > r.maxExt){ formErr(`The marks for "${r.name}" exceed the maximum.`); return false; }
+    if(r.credits <= 0){ formErr(`Credits for "${r.name}" must be greater than 0 (needed for SGPA).`); return false; }
+  }
+  formErr(''); results[sem] = rows; const se = $('rSession').value.trim(); if(se) sessions[sem] = se; else delete sessions[sem];
+  $('rBody').innerHTML = ''; renderResults();
+  if(!silent) toast('Semester ' + sem + ' added — remember to click "Save Student"');
+  return true;
+}
+function loadSem(sem){
+  $('rSem').value = sem; $('rBody').innerHTML = ''; $('rSession').value = sessions[sem] || '';
+  (results[sem] || []).forEach(addRow); if(!(results[sem]||[]).length) addRow();
+}
+function renderResults(){
+  const keys = Object.keys(results).map(Number).sort((a,b)=>a-b), all = PPSU.calcAll(results);
+  $('rList').innerHTML = keys.length ? keys.map(n => {
+    const r = all.sems[n];
+    return `<span class="tag" style="margin:0 6px 6px 0">Sem ${n}: SGPA ${r.sgpa.toFixed(2)} · ${r.result}
+      <a onclick="loadSem(${n})">Edit</a> · <a onclick="rmSem(${n})">Remove</a></span>`;
+  }).join('') + `<div style="margin-top:6px;font-size:13px"><b>CGPA: ${all.cgpa.toFixed(2)}</b> (calculated automatically)</div>` : '<div class="muted" style="font-size:13px">No semester result has been added yet.</div>';
+}
+function rmSem(n){ if(confirm('Remove the result of Semester '+n+'?')){ delete results[n]; delete sessions[n]; renderResults(); } }
+window.loadSem = loadSem; window.rmSem = rmSem;
+$('rAddRow').addEventListener('click', () => addRow());
+$('rSaveSem').addEventListener('click', () => commitSem(false));
+$('rSem').addEventListener('change', () => loadSem(+$('rSem').value));
+
+/* ---------- form ---------- */
+const FIELDS = ['programCode','motherName','faculty','name','enrollment','course','semester','attendance','cgpa','feeTotal','feePaid','feePend','password','photo','academicYear','fatherName','dob','degreeName','passYear','division','marksheetIssueDate'];
+function clearForm(){
+  editingId = null; photoData = ''; results = {}; sessions = {};
+  $('rSession').value = '';
+  FIELDS.forEach(i => $(i).value='');
+  $('marksheetIssueDate').value = today();
+  $('program').value = PROGRAMS[0]; $('status').value = 'Studying';
+  Object.keys(PPSU.DOCS).forEach(t => { $('d_'+t).checked = false; $('dd_'+t).value = ''; });
+  $('enrollment').disabled = false; $('pv').removeAttribute('src');
+  $('formTitle').textContent = 'Add New Student'; $('pwLabel').textContent = 'Password * (for student login)';
+  $('previewLinks').innerHTML = ''; formErr('');
+  $('rBody').innerHTML = ''; addRow(); renderResults();
+}
+$('cancelBtn').addEventListener('click', clearForm);
+
+async function save(){
+  formErr('');
+  const name=$('name').value.trim(), enr=$('enrollment').value.trim(), course=$('course').value.trim(), sem=$('semester').value, pw=$('password').value;
+  if(!name||!enr||!course||!sem) return formErr('Name, enrollment number, course and semester are required.');
+  const old = editingId ? students.find(s=>s.id===editingId) : null;
+  if(!old && !pw) return formErr('A password is required for a new student.');
+  if(!old && students.some(s => s.id === PPSU.key(enr))) return formErr('This enrollment number already exists.');
+  if(readRows().length && !commitSem(true)) return;
+  const hasRes = Object.keys(results).length > 0;
+  const docs = {};
+  for(const t of Object.keys(PPSU.DOCS)){
+    if(!$('d_'+t).checked) continue;
+    const date = $('dd_'+t).value || today(), prev = old && old.docs && old.docs[t];
+    let no = prev && /^0000\d{2}$/.test(prev.no) ? prev.no : ''; // old long numbers get replaced
+    if(!no) no = await PPSU.nextCertNo(t);
+    docs[t] = { date, no };
+  }
+  let bonafideNo = (old && old.bonafideNo) || '';
+  if(!bonafideNo && $('status').value === 'Studying') bonafideNo = await PPSU.nextCertNo('bonafide');
+  const s = {
+    bonafideNo, enrollment: enr, name, program: $('program').value, course, programCode: $('programCode').value.trim(), semester: +sem, status: $('status').value,
+    academicYear: $('academicYear').value.trim(), fatherName: $('fatherName').value.trim(), motherName: $('motherName').value.trim(),
+    faculty: $('faculty').value.trim(), dob: $('dob').value, marksheetIssueDate: $('marksheetIssueDate').value || today(),
+    attendance: num($('attendance').value),
+    cgpa: hasRes ? +PPSU.calcAll(results).cgpa.toFixed(2) : num($('cgpa').value),
+    feeTotal: num($('feeTotal').value), feePaid: num($('feePaid').value),
+    degreeName: $('degreeName').value.trim(), passYear: $('passYear').value.trim(), division: $('division').value.trim(),
+    docs, results: JSON.parse(JSON.stringify(results)), sessions: JSON.parse(JSON.stringify(sessions)),
+    photo: photoData || (old ? old.photo : '') || '',
+    passHash: pw ? await PPSU.hash(pw) : old.passHash,
+    updatedAt: Date.now()
+  };
+  $('saveBtn').disabled = true;
+  try{ await PPSU.saveStudent(s); toast('Student saved ✔'); clearForm(); await load(); }
+  catch(e){ console.error(e); formErr('Could not save: ' + (e.message || e)); }
+  finally{ $('saveBtn').disabled = false; }
+}
+$('saveBtn').addEventListener('click', save);
+
+function edit(id){
+  const s = students.find(x=>x.id===id); if(!s) return;
+  clearForm(); editingId = id;
+  $('name').value=s.name; $('enrollment').value=s.enrollment; $('enrollment').disabled=true;
+  $('program').value = PROGRAMS.includes(s.program) ? s.program : PROGRAMS[0];
+  $('course').value=s.course; $('programCode').value=s.programCode||''; $('semester').value=s.semester; $('status').value=s.status || 'Studying';
+  $('academicYear').value=s.academicYear||''; $('fatherName').value=s.fatherName||''; $('motherName').value=s.motherName||''; $('faculty').value=s.faculty||''; $('dob').value=s.dob||''; $('marksheetIssueDate').value=s.marksheetIssueDate||today();
+  $('attendance').value=s.attendance; $('cgpa').value=s.cgpa; $('feeTotal').value=s.feeTotal; $('feePaid').value=s.feePaid; updatePend();
+  $('degreeName').value=s.degreeName||''; $('passYear').value=s.passYear||''; $('division').value=s.division||'';
+  Object.keys(PPSU.DOCS).forEach(t => { const r = s.docs && s.docs[t]; $('d_'+t).checked = !!r; $('dd_'+t).value = r ? r.date : ''; });
+  results = JSON.parse(JSON.stringify(s.results || {})); sessions = JSON.parse(JSON.stringify(s.sessions || {})); renderResults(); loadSem(+Object.keys(results)[0] || 1);
+  $('pwLabel').textContent='New password (leave blank to keep the current one)';
+  if(s.photo) $('pv').src = s.photo;
+  $('formTitle').textContent = 'Edit Student — ' + s.name;
+  const eid = encodeURIComponent(s.id), L = (h,t) => `<a class="btn ghost sm" style="display:inline-block;text-decoration:none;color:inherit;margin:0 6px 6px 0" href="${h}" target="_blank">${t}</a>`;
+  $('previewLinks').innerHTML = '<div class="muted" style="font-size:12.5px;margin-bottom:6px">Preview (last saved version):</div>' +
+    L(`marksheet.html?id=${eid}&sem=all`, 'Marksheet') + L(`certificate.html?id=${eid}&type=bonafide`, 'Bonafide') +
+    Object.keys(PPSU.DOCS).filter(t => s.docs && s.docs[t]).map(t => L(`certificate.html?id=${eid}&type=${t}`, PPSU.DOCS[t].label)).join('');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+async function del(id){
+  const s = students.find(x=>x.id===id);
+  if(!s || !confirm('Delete ' + s.name + '? This cannot be undone.')) return;
+  await PPSU.deleteStudent(id); toast('Deleted'); load();
+}
+window.edit = edit; window.del = del;
+
+/* ---------- list ---------- */
+function filtered(){
+  const q = $('search').value.trim().toLowerCase(), p = $('fProgram').value;
+  return students.filter(s => (!p || s.program === p) && (!q || s.name.toLowerCase().includes(q) || s.enrollment.toLowerCase().includes(q)))
+                 .sort((a,b)=>a.name.localeCompare(b.name));
+}
+function render(){
+  const list = filtered(), shown = list.slice(0, limit);
+  $('rows').innerHTML = shown.length ? shown.map(s => {
+    const pend = Math.max((s.feeTotal||0)-(s.feePaid||0),0);
+    const th = s.photo ? `<img class="thumb" src="${s.photo}">` : `<div class="thumb"></div>`;
+    return `<tr><td>${th}</td><td>${esc(s.enrollment)}</td><td>${esc(s.name)}</td><td>${esc(s.course)}</td><td>${s.semester}</td>
+      <td>${esc(s.status||'Studying')}</td><td>${s.cgpa}</td><td>${pend?`<span class="tag warn">${inr(pend)}</span>`:'<span class="tag ok">Clear</span>'}</td>
+      <td style="white-space:nowrap"><button class="btn ghost sm" onclick="docs('${esc(s.id)}')">Documents</button> <button class="btn ghost sm" onclick="edit('${esc(s.id)}')">Edit</button> <button class="btn ghost sm" onclick="del('${esc(s.id)}')">Delete</button></td></tr>`;
+  }).join('') : '<tr><td colspan="9" class="muted">No students found.</td></tr>';
+  $('cnt').textContent = `(${list.length} found, ${shown.length} shown)`;
+  $('moreBtn').classList.toggle('hidden', list.length <= limit);
+
+  const n = students.length, studying = students.filter(s => (s.status||'Studying') === 'Studying').length;
+  $('stTotal').textContent = n; $('stStudying').textContent = studying; $('stOther').textContent = n - studying;
+  $('stPend').textContent = inr(students.reduce((a,s)=>a+Math.max((s.feeTotal||0)-(s.feePaid||0),0),0));
+  $('courseList').innerHTML = [...new Set(students.map(s => s.course))].slice(0,200).map(c => `<option value="${esc(c)}">`).join('');
+}
+$('search').addEventListener('input', () => { limit = 100; render(); });
+$('fProgram').addEventListener('change', () => { limit = 100; render(); });
+$('moreBtn').addEventListener('click', () => { limit += 100; render(); });
+
+async function load(){
+  students = await PPSU.listStudents(); render(); loadNotices();
+}
+
+
+/* ---------- documents panel: view + download PDF for any student ---------- */
+function docs(id){
+  const s = students.find(x => x.id === id); if(!s) return;
+  const eid = encodeURIComponent(s.id);
+  const btns = href => `<a class="btn ghost sm" target="_self" href="${href}">View</a><a class="btn maroon sm" target="_self" href="${href}&dl=1">⬇ Download PDF</a>`;
+  const row = (label, note, right) => `<div class="dp-row"><div><b>${label}</b><div class="muted" style="font-size:12px">${note}</div></div><div class="dp-btns">${right}</div></div>`;
+  const sems = Object.keys(s.results || {}).map(Number).sort((a, b) => a - b);
+  let h = `<div class="docpanel"><div class="pillbar" style="justify-content:space-between;margin-bottom:6px"><h3 style="margin:0">Documents — ${esc(s.name)} (${esc(s.enrollment)})</h3><button class="btn ghost sm" onclick="closeDocs()">Close</button></div>`;
+  h += sems.length ? row('Consolidated Statement of Marks', sems.length + ' semester(s)', btns(`marksheet.html?id=${eid}&sem=all`)) : row('Statement of Marks', 'No result added yet', '<span class="tag">Not available</span>');
+  sems.forEach(n => { h += row('Statement of Marks — Semester ' + n, 'SGPA ' + PPSU.calcSem(s.results[n]).sgpa.toFixed(2), btns(`marksheet.html?id=${eid}&sem=${n}`)); });
+  const studying = !s.status || s.status === 'Studying';
+  h += row('Bonafide Certificate', studying ? 'Available (student is currently studying)' : 'Only for currently studying students', studying ? btns(`certificate.html?id=${eid}&type=bonafide`) : '<span class="tag">Not available</span>');
+  Object.keys(PPSU.DOCS).forEach(t => {
+    const r = s.docs && s.docs[t];
+    h += row(PPSU.DOCS[t].label, r ? 'Issued on ' + new Date(r.date).toLocaleDateString('en-GB') : 'Not issued — tick it in the Edit form', r ? btns(`certificate.html?id=${eid}&type=${t}`) : '<span class="tag">Not issued</span>');
+  });
+  h += '<div class="muted" style="font-size:12px;margin-top:8px">"Download PDF" opens the document and the browser print dialog — choose <b>Save as PDF</b> as the destination.</div></div>';
+  $('docPanel').innerHTML = h;
+  $('docPanel').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function closeDocs(){ $('docPanel').innerHTML = ''; }
+window.docs = docs; window.closeDocs = closeDocs;
+
+/* ---------- backup ---------- */
+function download(blob, name){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+}
+async function dl(){
+  const files = await PPSU.exportFiles();
+  const d = new Date(), stamp = d.toISOString().slice(0,16).replace(/[-:T]/g,'');
+  download(PPSU.makeZip(files), `ppsu-backup-${stamp}.zip`);
+  toast('Backup ZIP downloaded');
+}
+$('dlAll').addEventListener('click', dl);
+
+/* ---------- CSV import ---------- */
+function parseCSV(text){
+  text = text.replace(/^\uFEFF/, ''); const rows = []; let row = [], f = '', q = false;
+  for(let i=0;i<text.length;i++){
+    const c = text[i];
+    if(q){ if(c === '"'){ if(text[i+1] === '"'){ f += '"'; i++; } else q = false; } else f += c; }
+    else if(c === '"') q = true;
+    else if(c === ','){ row.push(f); f = ''; }
+    else if(c === '\n' || c === '\r'){ if(c === '\r' && text[i+1] === '\n') i++; row.push(f); f = ''; if(row.some(x => x.trim() !== '')) rows.push(row); row = []; }
+    else f += c;
+  }
+  row.push(f); if(row.some(x => x.trim() !== '')) rows.push(row);
+  if(!rows.length) return [];
+  const head = rows[0].map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
+  return rows.slice(1).map(r => { const o = {}; head.forEach((h,i) => o[h] = (r[i] || '').trim()); return o; });
+}
+const csvEsc = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g,'""') + '"' : v; };
+const toCSV = rows => rows.map(r => r.map(csvEsc).join(',')).join('\r\n');
+
+$('tplStu').addEventListener('click', () => download(new Blob([toCSV([
+  ['enrollment','name','program','course','programCode','faculty','semester','status','academicYear','fatherName','motherName','dob','attendance','feeTotal','feePaid','password'],
+  ['PPSU2026BT001','Riya Patel','B.Tech','B.Tech - Computer Engineering','BT01','Faculty of Engineering & Sciences','1','Studying','2026-27','Rajesh Patel','Meena Patel','2007-05-14','85','68000','40000',''],
+  ['PPSU2026DP001','Amit Shah','Diploma','Diploma - Mechanical','DP03','Faculty of Engineering & Sciences','1','Studying','2026-27','Kiran Shah','Seema Shah','2008-02-03','80','45000','45000','']
+])], {type:'text/csv'}), 'students-template.csv'));
+$('tplMarks').addEventListener('click', () => download(new Blob([toCSV([
+  ['enrollment','semester','session','code','subject','credits','internal','maxInt','external','maxExt'],
+  ['PPSU2026BT001','1','2026-27','CS101','Programming','4','30','40','55','60'],
+  ['PPSU2026BT001','1','2026-27','MA101','Mathematics','4','25','40','50','60']
+])], {type:'text/csv'}), 'marks-template.csv'));
+
+function randPass(){ const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let p = ''; const a = new Uint32Array(8); crypto.getRandomValues(a); a.forEach(x => p += c[x % c.length]); return p; }
+const readFile = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsText(f); });
+function report(el, lines, errors){
+  el.innerHTML = `<div class="okbar">${lines.join('<br>')}</div>` + (errors.length ? `<div class="warnbar">${errors.length} row(s) had problems:<br>${errors.slice(0,10).map(esc).join('<br>')}${errors.length>10?'<br>…':''}</div>` : '');
+}
+
+$('csvStu').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  const out = $('importOut'); out.innerHTML = 'Importing…';
+  try{
+    const rows = parseCSV(await readFile(f)), byId = new Map(students.map(s => [s.id, s]));
+    const list = [], errors = [], creds = []; let added = 0, updated = 0; const seen = new Set();
+    for(let i=0;i<rows.length;i++){
+      const r = rows[i], line = i + 2, enr = r.enrollment || '';
+      if(!enr){ errors.push(`Line ${line}: enrollment number is empty`); continue; }
+      const id = PPSU.key(enr); if(seen.has(id)){ errors.push(`Line ${line}: ${enr} appears twice in the file`); continue; } seen.add(id);
+      const old = byId.get(id);
+      if(!old && (!r.name || !r.course || !r.semester)){ errors.push(`Line ${line}: name, course and semester are required for the new student ${enr}`); continue; }
+      const prog = r.program && PROGRAMS.includes(r.program) ? r.program : (old && old.program) || (r.program ? 'Other' : PROGRAMS[0]);
+      const s = Object.assign({ results: {}, docs: {}, photo: '', cgpa: 0, attendance: 0, feeTotal: 0, feePaid: 0, status: 'Studying' }, old || {});
+      s.enrollment = old ? old.enrollment : enr;
+      if(r.name) s.name = r.name; if(r.course) s.course = r.course; if(r.semester) s.semester = +r.semester || 1;
+      s.program = prog;
+      ['status','academicYear','fatherName','motherName','faculty','programCode','dob','degreeName','passYear','division'].forEach(k => { if(r[k.toLowerCase()]) s[k] = r[k.toLowerCase()]; });
+      if(r.attendance !== '' && r.attendance != null) s.attendance = num(r.attendance);
+      if(r.feetotal !== '' && r.feetotal != null) s.feeTotal = num(r.feetotal);
+      if(r.feepaid !== '' && r.feepaid != null) s.feePaid = num(r.feepaid);
+      if(r.password){ s.passHash = await PPSU.hash(r.password); }
+      else if(!old){ const p = randPass(); s.passHash = await PPSU.hash(p); creds.push([s.enrollment, s.name, p]); }
+      s.updatedAt = Date.now(); list.push(s); old ? updated++ : added++;
+    }
+    if(list.length) await PPSU.saveMany(list);
+    await load();
+    report(out, [`✅ ${added} new student(s) added, ${updated} updated.`, 'The changes are live now — students can see them immediately.'], errors);
+    if(creds.length){
+      const b = document.createElement('button'); b.className = 'btn maroon sm'; b.style.marginTop = '8px'; b.textContent = `⬇ credentials.csv (${creds.length} naye students ke password)`;
+      b.onclick = () => download(new Blob([toCSV([['enrollment','name','password'], ...creds])], {type:'text/csv'}), 'credentials.csv');
+      out.appendChild(b);
+    }
+  }catch(err){ console.error(err); out.innerHTML = `<div class="err">Import failed: ${esc(err.message || err)}</div>`; }
+  e.target.value = '';
+});
+
+$('csvMarks').addEventListener('change', async e => {
+  const f = e.target.files[0]; if(!f) return;
+  const out = $('importOut'); out.innerHTML = 'Importing marks…';
+  try{
+    const rows = parseCSV(await readFile(f)), byId = new Map(students.map(s => [s.id, s]));
+    const errors = [], touched = new Map(), sems = new Set();
+    rows.forEach((r, i) => {
+      const line = i + 2, id = PPSU.key(r.enrollment || ''), s = byId.get(id), sem = +r.semester;
+      if(!s){ errors.push(`Line ${line}: student "${r.enrollment}" must be added first through the Students CSV`); return; }
+      const name = r.subject || r.name; if(!name || !sem || sem < 1 || sem > 12){ errors.push(`Line ${line}: invalid subject or semester`); return; }
+      const sub = { code: r.code || '', name, credits: num(r.credits), internal: num(r.internal), maxInt: r.maxint === '' || r.maxint == null ? 40 : num(r.maxint),
+                    external: num(r.external), maxExt: r.maxext === '' || r.maxext == null ? 60 : num(r.maxext) };
+      if(sub.credits <= 0){ errors.push(`Line ${line}: credits must be greater than 0`); return; }
+      if(sub.internal > sub.maxInt || sub.external > sub.maxExt){ errors.push(`Line ${line}: marks exceed the maximum`); return; }
+      if(!touched.has(id)) touched.set(id, { s, bySem: {}, sess: {} }); if(r.session) touched.get(id).sess[sem] = r.session;
+      (touched.get(id).bySem[sem] = touched.get(id).bySem[sem] || []).push(sub); sems.add(id + '#' + sem);
+    });
+    const list = [];
+    touched.forEach(({s, bySem, sess}) => { s.results = Object.assign({}, s.results || {}, bySem); s.sessions = Object.assign({}, s.sessions || {}, sess); s.cgpa = +PPSU.calcAll(s.results).cgpa.toFixed(2); s.updatedAt = Date.now(); list.push(s); });
+    if(list.length) await PPSU.saveMany(list);
+    await load();
+    report(out, [`✅ Results of ${sems.size} semester(s) added or updated for ${list.length} student(s).`, 'The changes are live now — students can see them immediately.'], errors);
+  }catch(err){ console.error(err); out.innerHTML = `<div class="err">Import failed: ${esc(err.message || err)}</div>`; }
+  e.target.value = '';
+});
+
+/* ---------- notices ---------- */
+async function loadNotices(){
+  const list = await PPSU.listNotices();
+  $('notices').innerHTML = list.length ? list.map(n =>
+    `<div class="li"><div>${esc(n.title)}<div class="muted" style="font-size:12px">${new Date(n.ts).toLocaleDateString('en-IN')}</div></div>
+     <button class="btn ghost sm" onclick="delNotice('${esc(n.id)}')">Delete</button></div>`).join('')
+    : '<div class="muted">No notices.</div>';
+}
+async function delNotice(id){ await PPSU.deleteNotice(id); loadNotices(); }
+window.delNotice = delNotice;
+$('addNotice').addEventListener('click', async () => {
+  const t = $('noticeTxt').value.trim(); if(!t) return;
+  await PPSU.addNotice(t); $('noticeTxt').value=''; toast('Notice added'); loadNotices();
+});
+
+/* ---------- start ---------- */
+(async function(){
+  try{
+    await PPSU.adminInit((d, t) => { $('loadMsg').textContent = `Loading published data… ${d}/${t}`; });
+    $('loadMsg').classList.add('hidden'); $('app').classList.remove('hidden');
+    clearForm(); await load();
+  }catch(e){ console.error(e); $('loadMsg').className = 'err'; $('loadMsg').textContent = e.message || 'Could not load.'; }
+})();
+</script>
+</body>
+</html>

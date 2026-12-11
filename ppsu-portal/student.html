@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1100">
+<title>Student Portal — P P Savani University</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  /* The student portal always opens in desktop layout, even on phones. These rules make the
+     text comfortable to read after the phone scales the page down. */
+  @media (max-device-width: 900px){
+    html{-webkit-text-size-adjust:none}
+    body{font-size:20px}
+    .topbar{padding:18px 26px}.brand b{font-size:26px}.brand span{font-size:15px}.brand img{width:64px;height:64px}
+    .toplinks,.toplinks a{font-size:20px}
+    .side li a{font-size:20px;padding:11px 20px}.sidetitle{font-size:20px;padding:13px}
+    .pcard div{font-size:19px}
+    .main h2{font-size:32px}.main .sub{font-size:19px}
+    .stat .l{font-size:16px}.stat .v{font-size:34px}.stat .s{font-size:15px}
+    .card h3{font-size:22px}.li,.li *{font-size:18px}.btn.sm{font-size:18px;padding:11px 20px}
+    table{font-size:18px}th{font-size:14px}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand"><img src="logo-emblem.png" alt="PPSU"><div><b>P P Savani University</b><span>STUDENT PORTAL</span></div></div>
+  <div class="toplinks"><a onclick="PPSU.logout()">Logout</a></div>
+</div>
+
+<div class="layout">
+  <aside class="side">
+    <div class="pcard">
+      <div id="photoBox"></div>
+      <div id="sEnr"></div>
+      <div id="sName" style="font-weight:600"></div>
+      <div id="sSem"></div>
+      <div id="sCourse" class="muted" style="font-size:12.5px"></div>
+    </div>
+    <div class="sidetitle">Main Links</div>
+    <ul id="links">
+      <li><a data-go="home">Home</a></li>
+      <li><a data-go="fees">Fees Detail</a></li>
+      <li><a data-go="attendance">Attendance Status</a></li>
+      <li><a data-go="results">Result &amp; CGPA</a></li>
+      <li><a data-go="timetable">Time Table</a></li>
+      <li><a data-go="notices">Notice &amp; Circular</a></li>
+      <li><a data-go="documents">Marksheets</a></li>
+      <li><a data-go="placement">Placement</a></li>
+      <li><a data-go="support">Help Desk</a></li>
+    </ul>
+  </aside>
+
+  <main class="main">
+    <div id="loading" class="muted">Loading your data…</div>
+
+    <!-- HOME -->
+    <section class="sec" id="sec-home">
+      <img class="banner" src="campus.jpg" alt="Campus">
+      <h2 id="welcome"></h2>
+      <div class="sub" id="courseLine"></div>
+      <div class="stats">
+        <div class="stat"><div class="l">Attendance</div><div class="v" id="hAtt"></div><div class="s" id="hAttS"></div></div>
+        <div class="stat"><div class="l">CGPA</div><div class="v" id="hCgpa"></div><div class="s">Current record</div></div>
+        <div class="stat"><div class="l">Fees Paid</div><div class="v" id="hPaid"></div><div class="s" id="hTot"></div></div>
+        <div class="stat"><div class="l">Pending Fees</div><div class="v" id="hPend"></div><div class="s" id="hPendS"></div></div>
+      </div>
+      <div class="grid2">
+        <div class="card"><h3>Notice &amp; Circulars</h3><div id="homeNotices"></div><a data-go="notices" style="font-size:13px">More…</a></div>
+        <div class="card"><h3>Download Forms</h3>
+          <div class="li"><a href="#" onclick="return false;">Library Form</a></div>
+          <div class="li"><a href="#" onclick="return false;">Refund Form</a></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEES -->
+    <section class="sec" id="sec-fees">
+      <h2>Fees Detail</h2><div class="sub">Your current fee status.</div>
+      <div class="card">
+        <table><tbody>
+          <tr><td>Total Fees</td><td id="fTot" style="text-align:right;font-weight:600"></td></tr>
+          <tr><td>Paid</td><td id="fPaid" style="text-align:right;font-weight:600;color:var(--good)"></td></tr>
+          <tr><td>Pending</td><td id="fPend" style="text-align:right;font-weight:700"></td></tr>
+        </tbody></table>
+        <div class="bar green"><i id="fBar"></i></div>
+        <div class="muted" id="fNote" style="margin-top:8px;font-size:13px"></div>
+        <div style="margin-top:14px"><button class="btn teal sm" onclick="alert('Demo portal — the online payment gateway is not connected yet.')">Pay Online</button></div>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE -->
+    <section class="sec" id="sec-attendance">
+      <h2>Attendance Status</h2><div class="sub">A minimum of 75% attendance is required.</div>
+      <div class="card">
+        <div style="font-size:34px;font-weight:700;font-family:'Fraunces',serif" id="aPct"></div>
+        <div class="bar" id="aBarWrap"><i id="aBar"></i></div>
+        <div id="aMsg" style="margin-top:10px"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="sec" id="sec-results">
+      <h2>Result &amp; CGPA</h2><div class="sub">Your academic record and marksheets.</div>
+      <div class="card">
+        <div class="muted" style="font-size:12px">Current CGPA</div>
+        <div style="font-size:34px;font-weight:700;font-family:'Fraunces',serif" id="rCgpa"></div>
+      </div>
+      <div class="card tblwrap"><h3>Semester-wise Marksheet</h3><div id="rTable"></div><div id="rAll" style="margin-top:12px"></div></div>
+    </section>
+
+    <!-- TIMETABLE -->
+    <section class="sec" id="sec-timetable">
+      <h2>Time Table</h2><div class="sub">Sample timetable (can be updated by the admin).</div>
+      <div class="card tblwrap"><table>
+        <tr><th>Time</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th></tr>
+        <tr><td>9:00</td><td>Maths</td><td>Physics</td><td>Core Subject</td><td>Maths</td><td>Lab</td></tr>
+        <tr><td>10:00</td><td>Core Subject</td><td>Maths</td><td>Lab</td><td>Physics</td><td>Core Subject</td></tr>
+        <tr><td>11:00</td><td>Lab</td><td>Core Subject</td><td>Maths</td><td>Core Subject</td><td>Seminar</td></tr>
+      </table></div>
+    </section>
+
+    <!-- NOTICES -->
+    <section class="sec" id="sec-notices">
+      <h2>Notice &amp; Circular</h2><div class="sub">Published by the University.</div>
+      <div class="card" id="allNotices"></div>
+    </section>
+
+    <!-- DOCUMENTS -->
+    <section class="sec" id="sec-documents">
+      <h2>Marksheets</h2><div class="sub">Your marksheets are available here for viewing only. Printing and downloading are not available to students — official copies are issued by the university office.</div>
+      <div class="card" id="docList"></div>
+      <div class="card"><h3>Verify a document</h3><div class="muted" style="font-size:13px;margin-bottom:10px">Scanning the QR code on any document opens the verification page.</div>
+        <a class="btn ghost sm" style="text-decoration:none" href="verify.html" target="_blank">Open verification page</a></div>
+    </section>
+
+    <!-- PLACEMENT -->
+    <section class="sec" id="sec-placement">
+      <h2>Placement</h2><div class="sub">.</div>
+      <div class="card"><div class="li"><span>Placement Registration</span><span class="tag">Open</span></div>
+      <div class="li"><span>Upcoming company drives</span><span class="muted">Please check the Notice & Circular section.</span></div></div>
+    </section>
+
+    <!-- SUPPORT -->
+    <section class="sec" id="sec-support">
+      <h2>Help Desk</h2><div class="sub">If you face any problem, write to us here.</div>
+      <div class="card">
+        <div class="field"><label>Your problem</label><input class="inp" id="tkt" placeholder="Briefly describe…"></div>
+        <button class="btn maroon sm" type="button">Submit</button>
+        <div class="muted" style="margin-top:14px;font-size:13px">P P Savani University, Kosamba, Surat, Gujarat</div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script type="module" src="config.js"></script>
+<script type="module" src="app.js"></script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const sess = PPSU.getSession();
+if(!sess || sess.role !== 'student') location.replace('index.html');
+
+let me = null;
+
+function go(name){
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  const el = $('sec-' + name); if(el) el.classList.add('on');
+  document.querySelectorAll('#links a').forEach(a => a.classList.toggle('on', a.dataset.go === name));
+  window.scrollTo(0,0);
+}
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if(a){ e.preventDefault(); go(a.dataset.go); } });
+
+function attStatus(p){
+  if(p >= 75) return ['green','Your attendance is satisfactory ✔','ok'];
+  if(p >= 65) return ['amber','Attendance is low — please raise it to 75%','warn'];
+  return ['red','Attendance is very low — please meet your department immediately','bad'];
+}
+
+function paint(){
+  const pend = Math.max((me.feeTotal||0)-(me.feePaid||0),0);
+  const pct = me.feeTotal ? Math.round((me.feePaid||0)/me.feeTotal*100) : 0;
+
+  $('photoBox').innerHTML = me.photo
+    ? `<img class="ph" src="${me.photo}" alt="Photo">`
+    : `<div class="ph ph-empty">${esc((me.name||'?').charAt(0).toUpperCase())}</div>`;
+  $('sEnr').textContent = me.enrollment;
+  $('sName').textContent = me.name;
+  $('sSem').textContent = 'Semester: ' + me.semester;
+  $('sCourse').textContent = me.course + (me.status && me.status !== 'Studying' ? ' · ' + me.status : '');
+
+  $('welcome').textContent = 'Welcome, ' + me.name;
+  $('courseLine').textContent = me.course + ' · Semester ' + me.semester;
+
+  const [cls, msg, tag] = attStatus(me.attendance||0);
+  $('hAtt').textContent = (me.attendance||0) + '%'; $('hAttS').textContent = (me.attendance||0) >= 75 ? 'Above 75%' : 'Below 75%';
+  const _cg = PPSU.calcAll(me.results || {}); const cgpaTxt = _cg.credits ? _cg.cgpa.toFixed(2) : me.cgpa;
+  $('hCgpa').textContent = cgpaTxt;
+  $('hPaid').textContent = inr(me.feePaid); $('hTot').textContent = 'of ' + inr(me.feeTotal);
+  $('hPend').textContent = inr(pend); $('hPendS').textContent = pend ? 'Payment pending' : 'All clear';
+
+  $('fTot').textContent = inr(me.feeTotal); $('fPaid').textContent = inr(me.feePaid); $('fPend').textContent = inr(pend);
+  $('fBar').style.width = pct + '%';
+  $('fNote').textContent = pend ? `${pct}% of the fees has been paid.` : 'All fees have been paid ✔';
+
+  $('aPct').textContent = (me.attendance||0) + '%';
+  $('aBarWrap').className = 'bar ' + cls; $('aBar').style.width = Math.min(me.attendance||0,100) + '%';
+  $('aMsg').innerHTML = `<span class="tag ${tag}">${msg}</span>`;
+  $('rCgpa').textContent = cgpaTxt;
+  const sems = Object.keys(me.results || {}).map(Number).sort((a,b)=>a-b);
+  const calc = PPSU.calcAll(me.results || {});
+  $('rTable').innerHTML = sems.length
+    ? '<table><tr><th>Semester</th><th>Subjects</th><th>SGPA</th><th>Result</th><th></th></tr>' + sems.map(n => {
+        const r = calc.sems[n];
+        return `<tr><td>Semester ${n}</td><td>${r.rows.length}</td><td>${r.sgpa.toFixed(2)}</td>
+          <td><span class="tag ${r.fails ? 'bad' : 'ok'}">${r.result}</span></td>
+          <td><a class="btn maroon sm" style="text-decoration:none" href="marksheet.html?sem=${n}">View</a></td></tr>`;
+      }).join('') + '</table>'
+    : '<div class="muted">No semester result has been added yet. Please contact the admin.</div>';
+  $('rAll').innerHTML = sems.length > 1 ? '<a class="btn ghost sm" style="text-decoration:none" href="marksheet.html?sem=all">View consolidated Statement of Marks (all semesters)</a>' : '';
+}
+
+
+function paintDocs(){
+  const sems = Object.keys(me.results || {}).map(Number).sort((a, b) => a - b);
+  const row = (label, note, link) => `<div class="li"><div>${label}<div class="muted" style="font-size:12px">${note}</div></div>${link}</div>`;
+  const btnView = h => `<a class="btn maroon sm" style="text-decoration:none" href="${h}">View</a>`;
+  let h = '';
+  if(!sems.length){
+    h = '<div class="muted">No marksheet has been added yet. Please contact the admin.</div>';
+  } else {
+    if(sems.length > 1) h += row('Consolidated Statement of Marks', 'All semesters together', btnView('marksheet.html?sem=all'));
+    sems.forEach(n => {
+      const session = (me.sessions && me.sessions[n]) || '';
+      h += row('Statement of Marks — Semester ' + roman(n), (session ? session + ' · ' : '') + 'SGPA ' + PPSU.calcSem(me.results[n]).sgpa.toFixed(2), btnView('marksheet.html?sem=' + n));
+    });
+  }
+  document.getElementById('docList').innerHTML = h;
+}
+const roman = n => ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'][n] || String(n);
+
+async function loadNotices(){
+  try{
+    const list = await PPSU.listNotices();
+    const row = n => `<div class="li"><div>${esc(n.title)}</div><span class="muted" style="font-size:12px;white-space:nowrap">${new Date(n.ts).toLocaleDateString('en-IN')}</span></div>`;
+    const empty = '<div class="muted">There are no notices yet.</div>';
+    $('homeNotices').innerHTML = list.length ? list.slice(0,4).map(row).join('') : empty;
+    $('allNotices').innerHTML = list.length ? list.map(row).join('') : empty;
+  }catch(e){ console.error(e); }
+}
+
+
+(async function init(){
+  try{
+    me = await PPSU.getStudent(sess.id);
+    if(!me){ alert('Your record was not found. Please log in again.'); return PPSU.logout(); }
+    paint(); paintDocs(); await loadNotices();
+    $('loading').classList.add('hidden'); go('home');
+  }catch(e){
+    console.error(e);
+    $('loading').textContent = 'Could not load your data. Please check your internet connection and refresh the page.';
+  }
+})();
+</script>
+</body>
+</html>
